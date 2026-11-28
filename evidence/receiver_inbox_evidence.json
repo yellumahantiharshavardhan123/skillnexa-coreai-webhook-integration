@@ -1,0 +1,113 @@
+{
+  "count": 3,
+  "messages": [
+    {
+      "received_at": "2026-11-28T06:40:36.299Z",
+      "payload": {
+        "text": "Transaction completed: TXN-2026-1001",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "Transaction completed"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Transaction ID*\nTXN-2026-1001"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Amount*\nINR 1,499.00"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status*\nSUCCESS"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Timestamp (UTC)*\n2026-11-27 01:15:00 UTC"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "received_at": "2026-11-28T06:40:36.315Z",
+      "payload": {
+        "text": "Transaction completed: TXN-&lt;!channel&gt;&amp;&lt;@U999&gt;",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "Transaction completed"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Transaction ID*\nTXN-&lt;!channel&gt;&amp;&lt;@U999&gt;"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Amount*\nINR 500.00"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status*\nSUCCESS"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Timestamp (UTC)*\n2026-11-27 07:00:00 UTC"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "received_at": "2026-11-28T06:40:36.318Z",
+      "payload": {
+        "text": "Transaction completed: TXN-USD-11",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "Transaction completed"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Transaction ID*\nTXN-USD-11"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Amount*\nUSD 2,499.50"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Status*\nSUCCESS"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Timestamp (UTC)*\n2026-11-27 08:00:00 UTC"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

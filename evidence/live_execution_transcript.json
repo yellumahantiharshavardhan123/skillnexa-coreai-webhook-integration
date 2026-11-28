@@ -1,0 +1,102 @@
+[
+  {
+    "step": "health_check",
+    "mockHealth": {
+      "ok": true,
+      "service": "fixture"
+    },
+    "appHealth": {
+      "ok": true,
+      "service": "core-ai-services-webhook-integration"
+    }
+  },
+  {
+    "step": "transactions_api",
+    "status": 200,
+    "count": 8
+  },
+  {
+    "caseId": "TC01",
+    "ts": "2026-11-28T06:40:36.282Z",
+    "pass": true,
+    "actual": "HTTP 202 {\"status\":\"forwarded\",\"event_id\":\"evt_001\",\"transaction_id\":\"TXN-2026-1001\",\"receiver_sequence\":1}",
+    "notes": "Delivered to /receiver/slack"
+  },
+  {
+    "caseId": "TC02",
+    "ts": "2026-11-28T06:40:36.305Z",
+    "pass": true,
+    "actual": "HTTP 400 {\"error\":\"Malformed JSON payload\"}",
+    "notes": "Rejected malformed JSON"
+  },
+  {
+    "caseId": "TC03",
+    "ts": "2026-11-28T06:40:36.307Z",
+    "pass": true,
+    "actual": "HTTP 422 {\"error\":\"Payload validation failed\",\"details\":[{\"field\":\"amount\",\"message\":\"amount must be a finite non-negative number\"},{\"field\":\"occurred_at\",\"message\":\"occurred_at must be a valid ISO-8601 timestamp string\"}]}",
+    "notes": "Rejected string amount & missing occurred_at"
+  },
+  {
+    "caseId": "TC04",
+    "ts": "2026-11-28T06:40:36.309Z",
+    "pass": true,
+    "actual": "HTTP 422 {\"error\":\"Payload validation failed\",\"details\":[{\"field\":\"transaction_id\",\"message\":\"transaction_id must be a non-empty string\"}]}",
+    "notes": "Rejected missing transaction_id"
+  },
+  {
+    "caseId": "TC05",
+    "ts": "2026-11-28T06:40:36.310Z",
+    "pass": true,
+    "actual": "HTTP 200 {\"status\":\"ignored\",\"reason\":\"Transaction status FAILED does not trigger notification\",\"event_id\":\"evt_003\",\"transaction_id\":\"TXN-2026-1003\"}",
+    "notes": "FAILED status ignored"
+  },
+  {
+    "caseId": "TC06",
+    "ts": "2026-11-28T06:40:36.311Z",
+    "pass": true,
+    "actual": "HTTP 200 {\"status\":\"ignored\",\"reason\":\"Transaction status PENDING does not trigger notification\",\"event_id\":\"evt_006\",\"transaction_id\":\"TXN-2026-1006\"}",
+    "notes": "PENDING status ignored"
+  },
+  {
+    "caseId": "TC09",
+    "ts": "2026-11-28T06:40:36.312Z",
+    "pass": true,
+    "actual": "HTTP 200 {\"status\":\"duplicate\",\"message\":\"Event already processed; notification not re-sent\",\"event_id\":\"evt_001\",\"transaction_id\":\"TXN-2026-1001\",\"receiver_sequence\":1}",
+    "notes": "Idempotency prevented duplicate"
+  },
+  {
+    "caseId": "TC10",
+    "ts": "2026-11-28T06:40:36.313Z",
+    "pass": true,
+    "actual": "HTTP 202 {\"status\":\"forwarded\",\"event_id\":\"evt_tc10\",\"transaction_id\":\"TXN-<!channel>&<@U999>\",\"receiver_sequence\":2}",
+    "notes": "Escaped mrkdwn characters"
+  },
+  {
+    "caseId": "TC11",
+    "ts": "2026-11-28T06:40:36.316Z",
+    "pass": true,
+    "actual": "HTTP 202 {\"status\":\"forwarded\",\"event_id\":\"evt_tc11\",\"transaction_id\":\"TXN-USD-11\",\"receiver_sequence\":3}",
+    "notes": "Formatted as USD 2,499.50"
+  },
+  {
+    "caseId": "TC07",
+    "ts": "2026-11-28T06:40:36.428Z",
+    "pass": true,
+    "actual": "HTTP 503 {\"error\":\"Receiver authentication token (RECEIVER_TOKEN) is not configured\",\"code\":\"MISSING_RECEIVER_TOKEN\"}",
+    "notes": "Actionable missing token error"
+  },
+  {
+    "caseId": "TC08",
+    "ts": "2026-11-28T06:40:36.540Z",
+    "pass": true,
+    "actual": "HTTP 504 (809ms) {\"error\":\"Receiver request timed out after 800ms\",\"code\":\"RECEIVER_TIMEOUT\"}",
+    "notes": "Timed out cleanly at ~800ms"
+  },
+  {
+    "caseId": "TC12",
+    "ts": "2026-11-28T06:40:37.460Z",
+    "pass": true,
+    "actual": "HTTP 503 {\"error\":\"Receiver unreachable: ECONNREFUSED\",\"code\":\"RECEIVER_UNAVAILABLE\"}",
+    "notes": "Handled ECONNREFUSED cleanly"
+  }
+]

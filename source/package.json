@@ -1,0 +1,16 @@
+{
+  "name": "core-ai-services-webhook-integration",
+  "version": "1.0.0",
+  "description": "Core AI Services India - Transaction-to-Slack Webhook Integration",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:fixtures": "node ../MOCK_SERVICES/server.js",
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js",
+    "check": "node --check src/*.js test/*.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

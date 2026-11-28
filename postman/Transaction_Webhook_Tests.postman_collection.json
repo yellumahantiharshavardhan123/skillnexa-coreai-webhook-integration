@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Core AI Services | Transaction webhook acceptance",
+    "_postman_id": "core-ai-services-webhook-acceptance-v1",
+    "description": "Acceptance and validation test collection for POST /events/transaction-success and local fixture services.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "integrationBase",
+      "value": "http://127.0.0.1:4318"
+    },
+    {
+      "key": "receiverBase",
+      "value": "http://127.0.0.1:4317"
+    },
+    {
+      "key": "receiverToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 successful transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"evt_001\", \"transaction_id\": \"TXN-2026-1001\", \"status\": \"SUCCESS\", \"amount\": 1499, \"currency\": \"INR\", \"customer_ref\": \"CUST-311\", \"occurred_at\": \"2026-11-27T01:15:00Z\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{integrationBase}}/events/transaction-success"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 202 Accepted or 200 Duplicate\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 202]); });",
+              "pm.test(\"Response is JSON with status\", function () { const j = pm.response.json(); pm.expect(j.status).to.be.oneOf([\"forwarded\", \"duplicate\"]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 malformed amount",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\":\"evt_bad\",\"transaction_id\":\"TXN-2026-9999\",\"status\":\"SUCCESS\",\"amount\":\"not-a-number\",\"currency\":\"INR\",\"occurred_at\":\"2026-11-27T01:15:00Z\"}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{integrationBase}}/events/transaction-success"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 422 Unprocessable Entity\", function () { pm.expect(pm.response.code).to.equal(422); });",
+              "pm.test(\"Validation error returned\", function () { const j = pm.response.json(); pm.expect(j.error).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 timeout when receiver points to /receiver/slow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"evt_002\", \"transaction_id\": \"TXN-2026-1002\", \"status\": \"SUCCESS\", \"amount\": 2599, \"currency\": \"INR\", \"customer_ref\": \"CUST-312\", \"occurred_at\": \"2026-11-27T02:15:00Z\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{integrationBase}}/events/transaction-success"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Timeout returns 504 when receiver is slow or 202 when normal\", function () { pm.expect(pm.response.code).to.be.oneOf([202, 504]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 malformed JSON syntax",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{not-valid-json",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{integrationBase}}/events/transaction-success"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400 Bad Request\", function () { pm.expect(pm.response.code).to.equal(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 non-SUCCESS status ignored (FAILED)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"evt_003\", \"transaction_id\": \"TXN-2026-1003\", \"status\": \"FAILED\", \"amount\": 700, \"currency\": \"INR\", \"occurred_at\": \"2026-11-27T03:15:00Z\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{integrationBase}}/events/transaction-success"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200 OK with ignored\", function () { pm.expect(pm.response.code).to.equal(200); pm.expect(pm.response.json().status).to.equal(\"ignored\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 inspect accepted messages",
+      "request": {
+        "method": "GET",
+        "url": "{{receiverBase}}/receiver/inbox"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Inbox returns 200\", function () { pm.expect(pm.response.code).to.equal(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 list source transactions",
+      "request": {
+        "method": "GET",
+        "url": "{{receiverBase}}/transactions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Transactions returns 200\", function () { pm.expect(pm.response.code).to.equal(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

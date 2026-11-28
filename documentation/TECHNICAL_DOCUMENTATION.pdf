@@ -1,0 +1,299 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R ] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 4006 >>
+stream
+BT /F2 15 Tf 54 738 Td (Technical Documentation ? Transaction-to-Slack Webhook Integration) Tj ET
+BT /F1 10 Tf 54 708 Td (Client: Core AI Services India) Tj ET
+BT /F1 10 Tf 54 695 Td (Platform: SkillNexa Hub) Tj ET
+BT /F1 10 Tf 54 682 Td (Job ID: HmJjK0oqJYAOYTRK17qg) Tj ET
+BT /F1 10 Tf 54 669 Td (Assignment Reference: jc80m8TLSnPoSHWSEdcY4N3EGr53_HmJjK0oqJYAOYTRK17qg) Tj ET
+BT /F1 10 Tf 54 656 Td (Date: 28 November 2026) Tj ET
+0.8 0.8 0.8 RG 54 635 m 558 635 l S
+BT /F2 12 Tf 54 619 Td (1. Project Overview) Tj ET
+BT /F1 10 Tf 54 594 Td (This project implements a production-grade Node.js webhook integration service that listens) Tj ET
+BT /F1 10 Tf 54 581 Td (for transaction events on POST /events/transaction-success, validates incoming JSON payloads) Tj ET
+BT /F1 10 Tf 54 568 Td (against the Core AI Services contract, filters for SUCCESS transactions, enforces) Tj ET
+BT /F1 10 Tf 54 555 Td (idempotency per event_id, transforms valid events into Slack Block Kit JSON \(with mrkdwn) Tj ET
+BT /F1 10 Tf 54 542 Td (escaping and zero PII\), and forwards notifications to a Slack-compatible webhook receiver) Tj ET
+BT /F1 10 Tf 54 529 Td (with environment-based authentication, timeout protection, and bounded retries.) Tj ET
+BT /F2 12 Tf 54 508 Td (2. System Architecture) Tj ET
+0.8 0.8 0.8 RG 54 483 m 558 483 l S
+BT /F3 8.5 Tf 54 475 Td (+---------------------------+        POST /events/transaction-success) Tj ET
+BT /F3 8.5 Tf 54 464 Td (+-----------------------------------+) Tj ET
+BT /F3 8.5 Tf 54 453 Td (|  Transaction Event Source | ---------------------------------------------> |) Tj ET
+BT /F3 8.5 Tf 54 442 Td (Integration Service \(Port 4318\)  |) Tj ET
+BT /F3 8.5 Tf 54 431 Td (|  \(or Postman / Test Suite\)|                                                |  -) Tj ET
+BT /F3 8.5 Tf 54 420 Td (validator.js \(JSON & Schema\)   |) Tj ET
+BT /F3 8.5 Tf 54 409 Td (+---------------------------+                                                |  -) Tj ET
+BT /F3 8.5 Tf 54 398 Td (idempotency.js \(Coalescing\)    |) Tj ET
+BT /F3 8.5 Tf 54 387 Td (                                                                             |  -) Tj ET
+BT /F3 8.5 Tf 54 376 Td (slackFormatter.js \(Block Kit\)  |) Tj ET
+BT /F3 8.5 Tf 54 365 Td (                                                                             |  -) Tj ET
+BT /F3 8.5 Tf 54 354 Td (webhookClient.js \(Auth/Retry\)  |) Tj ET
+BT /F3 8.5 Tf 54 343 Td (+-----------------+-----------------+) Tj ET
+BT /F3 8.5 Tf 54 332 Td (       |) Tj ET
+BT /F3 8.5 Tf 54 321 Td (                                                                             POST) Tj ET
+BT /F3 8.5 Tf 54 310 Td (/receiver/slack) Tj ET
+BT /F3 8.5 Tf 54 299 Td (                                                                             Header:) Tj ET
+BT /F3 8.5 Tf 54 288 Td (x-receiver-token) Tj ET
+BT /F3 8.5 Tf 54 277 Td (       |) Tj ET
+BT /F3 8.5 Tf 54 266 Td (       v) Tj ET
+BT /F3 8.5 Tf 54 255 Td (+---------------------------+        GET /receiver/inbox) Tj ET
+BT /F3 8.5 Tf 54 244 Td (+-----------------------------------+) Tj ET
+BT /F3 8.5 Tf 54 233 Td (|  Verification / Audit     | <--------------------------------------------- |  Mock) Tj ET
+BT /F3 8.5 Tf 54 222 Td (Receiver & Txn API \(4317\)   |) Tj ET
+BT /F3 8.5 Tf 54 211 Td (+---------------------------+) Tj ET
+BT /F3 8.5 Tf 54 200 Td (+-----------------------------------+) Tj ET
+0.8 0.8 0.8 RG 54 189 m 558 189 l S
+BT /F2 12 Tf 54 173 Td (3. Technology Stack) Tj ET
+BT /F1 10 Tf 54 148 Td (- Runtime: Node.js >=20 \(verified on v24.6.0\)) Tj ET
+BT /F1 10 Tf 54 135 Td (- Module System: ES Modules \("type": "module"\)) Tj ET
+BT /F1 10 Tf 54 122 Td (- Dependencies: Zero external npm dependencies; uses built-in node:http, node:fs, node:path,) Tj ET
+BT /F1 10 Tf 54 109 Td (node:test, node:assert/strict, and native fetch / AbortController.) Tj ET
+BT /F2 12 Tf 54 88 Td (4. Installation Requirements) Tj ET
+BT /F1 8 Tf 54 32 Td (Page 1 of 5 - Core AI Services India Webhook Integration) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 4102 >>
+stream
+BT /F1 10 Tf 54 738 Td (- Node.js >=20 and npm) Tj ET
+BT /F1 10 Tf 54 725 Td (- No npm install step required \(zero third-party runtime dependencies\).) Tj ET
+BT /F2 12 Tf 54 704 Td (5. Environment Configuration) Tj ET
+BT /F1 10 Tf 54 679 Td (All configuration is read from environment variables \(INPUT_FILES/STARTER/.env.example\):) Tj ET
+BT /F1 10 Tf 54 658 Td (| Variable | Default | Description |) Tj ET
+BT /F1 10 Tf 54 645 Td (|---|---|---|) Tj ET
+BT /F1 10 Tf 54 632 Td (| APP_HOST | 127.0.0.1 | Bind host for integration server |) Tj ET
+BT /F1 10 Tf 54 619 Td (| APP_PORT | 4318 | Listening port for integration server |) Tj ET
+BT /F1 10 Tf 54 606 Td (| MOCK_PORT | 4317 | Listening port for supplied fixture server |) Tj ET
+BT /F1 10 Tf 54 593 Td (| TRANSACTION_API_URL | http://127.0.0.1:4317 | Fixture transaction API base URL |) Tj ET
+BT /F1 10 Tf 54 580 Td (| SLACK_WEBHOOK_URL | http://127.0.0.1:4317/receiver/slack | Outbound Slack-compatible) Tj ET
+BT /F1 10 Tf 54 567 Td (receiver URL |) Tj ET
+BT /F1 10 Tf 54 554 Td (| RECEIVER_TOKEN | *\(required, empty in example\)* | Shared secret sent in x-receiver-token |) Tj ET
+BT /F1 10 Tf 54 541 Td (| WEBHOOK_TIMEOUT_MS | 1200 | Outbound request timeout \(ms\) |) Tj ET
+BT /F1 10 Tf 54 528 Td (| WEBHOOK_MAX_RETRIES | 2 | Maximum retries on transient 429/5xx/network errors |) Tj ET
+BT /F1 10 Tf 54 515 Td (| WEBHOOK_RETRY_BASE_MS | 100 | Base backoff delay \(ms\) |) Tj ET
+BT /F1 10 Tf 54 502 Td (| IDEMPOTENCY_STORE_PATH | *\(optional\)* | Optional JSON file path for persistent idempotency) Tj ET
+BT /F1 10 Tf 54 489 Td (|) Tj ET
+BT /F1 10 Tf 54 476 Td (| LOG_LEVEL | info | Structured log threshold \(debug, info, warn, error, silent\) |) Tj ET
+BT /F2 12 Tf 54 455 Td (6. Transaction API Endpoint \(Supplied Fixture Service\)) Tj ET
+BT /F1 10 Tf 54 430 Td (Running on http://127.0.0.1:4317:) Tj ET
+BT /F1 10 Tf 54 417 Td (- GET /health ? Returns { "ok": true, "service": "fixture" }) Tj ET
+BT /F1 10 Tf 54 404 Td (- GET /transactions ? Returns { "events": [...] } \(8 fixture events from) Tj ET
+BT /F1 10 Tf 54 391 Td (transaction_events.json\)) Tj ET
+BT /F1 10 Tf 54 378 Td (- GET /transactions/:transaction_id ? Returns single transaction or 404) Tj ET
+BT /F1 10 Tf 54 365 Td (- POST /receiver/slack ? Validates x-receiver-token and Slack Block Kit { text, blocks },) Tj ET
+BT /F1 10 Tf 54 352 Td (appends to inbox, returns 202) Tj ET
+BT /F1 10 Tf 54 339 Td (- GET /receiver/inbox ? Returns { "count": N, "messages": [...] }) Tj ET
+BT /F1 10 Tf 54 326 Td (- POST /receiver/slow ? Sleeps 3,500 ms and returns 504 \(timeout simulation\)) Tj ET
+BT /F2 12 Tf 54 305 Td (7. Webhook Endpoint) Tj ET
+BT /F1 10 Tf 54 280 Td (Running on http://127.0.0.1:4318:) Tj ET
+BT /F1 10 Tf 54 267 Td (- GET /health ? Returns 200 { "ok": true, "service": "core-ai-services-webhook-integration") Tj ET
+BT /F1 10 Tf 54 254 Td (}) Tj ET
+BT /F1 10 Tf 54 241 Td (- POST /events/transaction-success ? Accepts application/json transaction events and) Tj ET
+BT /F1 10 Tf 54 228 Td (returns:) Tj ET
+BT /F1 10 Tf 54 215 Td (  - 202 Accepted ? SUCCESS event formatted and delivered to receiver) Tj ET
+BT /F1 10 Tf 54 202 Td (  - 200 OK ? Non-SUCCESS event \(FAILED / PENDING\) ignored, or duplicate event_id) Tj ET
+BT /F1 10 Tf 54 189 Td (deduplicated) Tj ET
+BT /F1 10 Tf 54 176 Td (  - 400 Bad Request ? Non-JSON content-type, empty body, malformed JSON, or non-object JSON) Tj ET
+BT /F1 10 Tf 54 163 Td (  - 413 Payload Too Large ? Body exceeds MAX_BODY_BYTES \(default 65,536 bytes\)) Tj ET
+BT /F1 10 Tf 54 150 Td (  - 422 Unprocessable Entity ? Missing required fields or invalid field types/values) Tj ET
+BT /F1 10 Tf 54 137 Td (  - 502 Bad Gateway ? Receiver rejected request \(401/403/5xx\)) Tj ET
+BT /F1 10 Tf 54 124 Td (  - 503 Service Unavailable ? Missing RECEIVER_TOKEN or receiver unreachable \(ECONNREFUSED\)) Tj ET
+BT /F1 10 Tf 54 111 Td (  - 504 Gateway Timeout ? Receiver exceeded WEBHOOK_TIMEOUT_MS) Tj ET
+BT /F2 12 Tf 54 90 Td (8. JSON Payload Structure) Tj ET
+BT /F1 8 Tf 54 32 Td (Page 2 of 5 - Core AI Services India Webhook Integration) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 3661 >>
+stream
+BT /F1 10 Tf 54 738 Td (Expected incoming event \(FIXTURES/success_payload.json\):) Tj ET
+0.8 0.8 0.8 RG 54 717 m 558 717 l S
+BT /F3 8.5 Tf 54 709 Td ({) Tj ET
+BT /F3 8.5 Tf 54 698 Td (  "event_id": "evt_001",) Tj ET
+BT /F3 8.5 Tf 54 687 Td (  "transaction_id": "TXN-2026-1001",) Tj ET
+BT /F3 8.5 Tf 54 676 Td (  "status": "SUCCESS",) Tj ET
+BT /F3 8.5 Tf 54 665 Td (  "amount": 1499,) Tj ET
+BT /F3 8.5 Tf 54 654 Td (  "currency": "INR",) Tj ET
+BT /F3 8.5 Tf 54 643 Td (  "customer_ref": "CUST-311",) Tj ET
+BT /F3 8.5 Tf 54 632 Td (  "occurred_at": "2026-11-27T01:15:00Z") Tj ET
+BT /F3 8.5 Tf 54 621 Td (}) Tj ET
+0.8 0.8 0.8 RG 54 610 m 558 610 l S
+BT /F2 12 Tf 54 594 Td (9. Validation Rules) Tj ET
+BT /F1 10 Tf 54 569 Td (Implemented in src/validator.js:) Tj ET
+BT /F1 10 Tf 54 556 Td (- Content-Type must include application/json \(400 otherwise\).) Tj ET
+BT /F1 10 Tf 54 543 Td (- Body must parse as a non-null, non-array JSON object \(400 otherwise\).) Tj ET
+BT /F1 10 Tf 54 530 Td (- event_id: non-empty string \(422\).) Tj ET
+BT /F1 10 Tf 54 517 Td (- transaction_id: non-empty string \(422\).) Tj ET
+BT /F1 10 Tf 54 504 Td (- status: must be SUCCESS, FAILED, or PENDING \(422\). Only SUCCESS triggers forwarding.) Tj ET
+BT /F1 10 Tf 54 491 Td (- amount: finite non-negative number \(typeof amount === 'number' && Number.isFinite\(amount\)) Tj ET
+BT /F1 10 Tf 54 478 Td (&& amount >= 0\) \(422\).) Tj ET
+BT /F1 10 Tf 54 465 Td (- currency: 3-letter uppercase ISO code matching /^[A-Z]{3}$/ \(422\).) Tj ET
+BT /F1 10 Tf 54 452 Td (- occurred_at: valid ISO-8601 timestamp string \(422\).) Tj ET
+BT /F2 12 Tf 54 431 Td (10. Payload Mapping) Tj ET
+BT /F1 10 Tf 54 406 Td (- transaction_id -> Escaped via escapeSlackMrkdwn and placed in text and Transaction ID) Tj ET
+BT /F1 10 Tf 54 393 Td (field.) Tj ET
+BT /F1 10 Tf 54 380 Td (- amount + currency -> Formatted with Intl.NumberFormat\('en-US', { minimumFractionDigits: 2,) Tj ET
+BT /F1 10 Tf 54 367 Td (maximumFractionDigits: 2 }\) \(e.g., INR 1,499.00, USD 2,499.50\).) Tj ET
+BT /F1 10 Tf 54 354 Td (- status -> Escaped and placed in Status field.) Tj ET
+BT /F1 10 Tf 54 341 Td (- occurred_at -> Normalized to UTC string \(YYYY-MM-DD HH:MM:SS UTC\) in Timestamp \(UTC\)) Tj ET
+BT /F1 10 Tf 54 328 Td (field.) Tj ET
+BT /F1 10 Tf 54 315 Td (- customer_ref -> Explicitly stripped and never forwarded or logged.) Tj ET
+BT /F2 12 Tf 54 294 Td (11. Slack Block Kit Structure) Tj ET
+BT /F1 10 Tf 54 269 Td (Matches REFERENCE/slack_blockkit_example.json:) Tj ET
+0.8 0.8 0.8 RG 54 248 m 558 248 l S
+BT /F3 8.5 Tf 54 240 Td ({) Tj ET
+BT /F3 8.5 Tf 54 229 Td (  "text": "Transaction completed: TXN-2026-1001",) Tj ET
+BT /F3 8.5 Tf 54 218 Td (  "blocks": [) Tj ET
+BT /F3 8.5 Tf 54 207 Td (    {) Tj ET
+BT /F3 8.5 Tf 54 196 Td (      "type": "header",) Tj ET
+BT /F3 8.5 Tf 54 185 Td (      "text": { "type": "plain_text", "text": "Transaction completed" }) Tj ET
+BT /F3 8.5 Tf 54 174 Td (    },) Tj ET
+BT /F3 8.5 Tf 54 163 Td (    {) Tj ET
+BT /F3 8.5 Tf 54 152 Td (      "type": "section",) Tj ET
+BT /F3 8.5 Tf 54 141 Td (      "fields": [) Tj ET
+BT /F3 8.5 Tf 54 130 Td (        { "type": "mrkdwn", "text": "*Transaction ID*\\nTXN-2026-1001" },) Tj ET
+BT /F3 8.5 Tf 54 119 Td (        { "type": "mrkdwn", "text": "*Amount*\\nINR 1,499.00" },) Tj ET
+BT /F3 8.5 Tf 54 108 Td (        { "type": "mrkdwn", "text": "*Status*\\nSUCCESS" },) Tj ET
+BT /F3 8.5 Tf 54 97 Td (        { "type": "mrkdwn", "text": "*Timestamp \(UTC\)*\\n2026-11-27 01:15:00 UTC" }) Tj ET
+BT /F3 8.5 Tf 54 86 Td (      ]) Tj ET
+BT /F3 8.5 Tf 54 75 Td (    }) Tj ET
+BT /F1 8 Tf 54 32 Td (Page 3 of 5 - Core AI Services India Webhook Integration) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 4061 >>
+stream
+BT /F3 8.5 Tf 54 738 Td (  ]) Tj ET
+BT /F3 8.5 Tf 54 727 Td (}) Tj ET
+0.8 0.8 0.8 RG 54 716 m 558 716 l S
+BT /F2 12 Tf 54 700 Td (12. Authentication and Security) Tj ET
+BT /F1 10 Tf 54 675 Td (- Outbound requests include x-receiver-token: <RECEIVER_TOKEN> read from environment) Tj ET
+BT /F1 10 Tf 54 662 Td (variables.) Tj ET
+BT /F1 10 Tf 54 649 Td (- If RECEIVER_TOKEN is unset, forwarding fails immediately with 503 MISSING_RECEIVER_TOKEN.) Tj ET
+BT /F1 10 Tf 54 636 Td (- src/logger.js automatically redacts sensitive keys \(token, x-receiver-token,) Tj ET
+BT /F1 10 Tf 54 623 Td (authorization, customer_ref, secret, password, etc.\).) Tj ET
+BT /F1 10 Tf 54 610 Td (- escapeSlackMrkdwn escapes &, <, > and normalizes control characters to prevent Slack) Tj ET
+BT /F1 10 Tf 54 597 Td (mrkdwn/mention injection.) Tj ET
+BT /F1 10 Tf 54 584 Td (- .gitignore excludes .env, .env.*, data/, and *.log.) Tj ET
+BT /F2 12 Tf 54 563 Td (13. Idempotency Implementation) Tj ET
+BT /F1 10 Tf 54 538 Td (src/idempotency.js \(IdempotencyStore\) provides:) Tj ET
+BT /F1 10 Tf 54 525 Td (- In-flight coalescing: Concurrent requests with the same event_id await the same promise,) Tj ET
+BT /F1 10 Tf 54 512 Td (ensuring only one outbound POST is sent.) Tj ET
+BT /F1 10 Tf 54 499 Td (- Processed cache: Completed event_ids are recorded only after a 2xx receiver) Tj ET
+BT /F1 10 Tf 54 486 Td (acknowledgment. Subsequent requests return 200 { "status": "duplicate" }.) Tj ET
+BT /F1 10 Tf 54 473 Td (- Optional persistence: Setting IDEMPOTENCY_STORE_PATH enables atomic JSON file persistence) Tj ET
+BT /F1 10 Tf 54 460 Td (\(write to temp file + rename\).) Tj ET
+BT /F1 10 Tf 54 447 Td (- Limitations: Default in-memory mode resets on process restart; file-backed mode is single-) Tj ET
+BT /F1 10 Tf 54 434 Td (instance only \(multi-instance deployments would require Redis or a shared database\).) Tj ET
+BT /F2 12 Tf 54 413 Td (14. Timeout and Retry Handling) Tj ET
+BT /F1 10 Tf 54 388 Td (Implemented in src/webhookClient.js:) Tj ET
+BT /F1 10 Tf 54 375 Td (- Timeout: Each outbound fetch uses AbortController with WEBHOOK_TIMEOUT_MS \(default 1200) Tj ET
+BT /F1 10 Tf 54 362 Td (ms\). Timeouts \(AbortError\) fail immediately with 504 RECEIVER_TIMEOUT without retrying so) Tj ET
+BT /F1 10 Tf 54 349 Td (callers receive a deterministic response within the timeout budget.) Tj ET
+BT /F1 10 Tf 54 336 Td (- Retries: Bounded exponential backoff \(WEBHOOK_MAX_RETRIES=2, WEBHOOK_RETRY_BASE_MS=100 ms) Tj ET
+BT /F1 10 Tf 54 323 Td (-> 100 ms, 200 ms\) is applied only to transient 429, 5xx, and network connection errors.) Tj ET
+BT /F1 10 Tf 54 310 Td (Permanent 400, 401, 403, and 422 errors are never retried.) Tj ET
+BT /F2 12 Tf 54 289 Td (15. Error Handling) Tj ET
+BT /F1 10 Tf 54 264 Td (All errors are caught cleanly in src/app.js and mapped to structured JSON responses without) Tj ET
+BT /F1 10 Tf 54 251 Td (exposing stack traces or secrets.) Tj ET
+BT /F2 12 Tf 54 230 Td (16. Testing Methodology) Tj ET
+BT /F1 10 Tf 54 205 Td (- Automated Unit & Integration Tests \(npm test\): 21 tests using node --test covering) Tj ET
+BT /F1 10 Tf 54 192 Td (validator.js, slackFormatter.js, idempotency.js, logger.js, and full end-to-end HTTP flows) Tj ET
+BT /F1 10 Tf 54 179 Td (against MOCK_SERVICES/server.js plus a flaky 429/503 recovery server.) Tj ET
+BT /F1 10 Tf 54 166 Td (- Live Verification Script: Executed all 12 cases \(TC01?TC12\) from TEST_CASES.csv against) Tj ET
+BT /F1 10 Tf 54 153 Td (live processes on ports 4317 and 4318, capturing TEST_EXECUTION_LOG.csv and) Tj ET
+BT /F1 10 Tf 54 140 Td (receiver_inbox_evidence.json.) Tj ET
+BT /F1 10 Tf 54 127 Td (- Postman Collection: Updated Transaction_Webhook_Tests.postman_collection.json with 7) Tj ET
+BT /F1 10 Tf 54 114 Td (requests and pm.test assertions. \(Newman CLI execution is BLOCKED locally because newman is) Tj ET
+BT /F1 10 Tf 54 101 Td (not installed.\)) Tj ET
+BT /F2 12 Tf 54 80 Td (17. Actual Test Execution Results) Tj ET
+BT /F1 8 Tf 54 32 Td (Page 4 of 5 - Core AI Services India Webhook Integration) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 2063 >>
+stream
+BT /F1 10 Tf 54 738 Td (- Unit & Integration Suite \(npm test\): 21 total, 21 passed, 0 failed \(863 ms\).) Tj ET
+BT /F1 10 Tf 54 725 Td (- Live Acceptance Matrix \(TC01?TC12\): 12 total, 12 passed, 0 failed.) Tj ET
+BT /F1 10 Tf 54 712 Td (- Receiver Inbox Count: 3 genuine Slack-compatible messages delivered \(TC01, TC10, TC11\),) Tj ET
+BT /F1 10 Tf 54 699 Td (confirming zero leakage from invalid, ignored, duplicate, or failed cases.) Tj ET
+BT /F2 12 Tf 54 678 Td (18. Known Limitations) Tj ET
+BT /F1 10 Tf 54 653 Td (- The supplied /receiver/slack endpoint is a local Slack-compatible mock receiver; delivery) Tj ET
+BT /F1 10 Tf 54 640 Td (to 127.0.0.1:4317 does not constitute live Slack workspace delivery.) Tj ET
+BT /F1 10 Tf 54 627 Td (- newman CLI is not installed on this workstation; Postman collection execution via Newman) Tj ET
+BT /F1 10 Tf 54 614 Td (is marked BLOCKED \(all equivalent scenarios were verified via Node.js live HTTP execution\).) Tj ET
+BT /F1 10 Tf 54 601 Td (- Default idempotency is in-memory unless IDEMPOTENCY_STORE_PATH is configured.) Tj ET
+BT /F2 12 Tf 54 580 Td (19. Setup and Execution Instructions) Tj ET
+0.8 0.8 0.8 RG 54 555 m 558 555 l S
+BT /F3 8.5 Tf 54 547 Td (# Terminal 1 ? Start fixture & mock receiver) Tj ET
+BT /F3 8.5 Tf 54 536 Td (cd INPUT_FILES/STARTER) Tj ET
+BT /F3 8.5 Tf 54 525 Td (export RECEIVER_TOKEN="replace-with-private-local-token") Tj ET
+BT /F3 8.5 Tf 54 514 Td (npm run start:fixtures) Tj ET
+BT /F3 8.5 Tf 54 503 Td () Tj ET
+BT /F3 8.5 Tf 54 492 Td (# Terminal 2 ? Start integration service) Tj ET
+BT /F3 8.5 Tf 54 481 Td (cd INPUT_FILES/STARTER) Tj ET
+BT /F3 8.5 Tf 54 470 Td (export RECEIVER_TOKEN="replace-with-private-local-token") Tj ET
+BT /F3 8.5 Tf 54 459 Td (npm start) Tj ET
+BT /F3 8.5 Tf 54 448 Td () Tj ET
+BT /F3 8.5 Tf 54 437 Td (# Run syntax check and automated tests) Tj ET
+BT /F3 8.5 Tf 54 426 Td (npm run check) Tj ET
+BT /F3 8.5 Tf 54 415 Td (npm test) Tj ET
+0.8 0.8 0.8 RG 54 404 m 558 404 l S
+BT /F1 8 Tf 54 32 Td (Page 5 of 5 - Core AI Services India Webhook Integration) Tj ET
+endstream
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000144 00000 n 
+0000000214 00000 n 
+0000000289 00000 n 
+0000000357 00000 n 
+0000000503 00000 n 
+0000004561 00000 n 
+0000004707 00000 n 
+0000008861 00000 n 
+0000009009 00000 n 
+0000012723 00000 n 
+0000012871 00000 n 
+0000016985 00000 n 
+0000017133 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R >>
+startxref
+19249
+%%EOF
