@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -7,7 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { createAppServer } from '../src/app.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MOCK_SERVER_PATH = path.resolve(__dirname, '../../MOCK_SERVICES/server.js');
+const CANDIDATE_MOCK_PATHS = [
+  path.resolve(__dirname, '../../MOCK_SERVICES/server.js'),
+  path.resolve(__dirname, '../../../INPUT_FILES/MOCK_SERVICES/server.js'),
+];
+const MOCK_SERVER_PATH =
+  CANDIDATE_MOCK_PATHS.find((p) => fs.existsSync(p)) || CANDIDATE_MOCK_PATHS[0];
 const TEST_TOKEN = 'test-local-receiver-token-987654';
 
 async function waitForHealth(url, timeoutMs = 4000) {
